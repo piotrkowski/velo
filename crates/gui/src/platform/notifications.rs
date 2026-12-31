@@ -451,7 +451,11 @@ mod imp {
 #[path = "notifications/web.rs"]
 mod imp;
 
-#[cfg(not(any(target_os = "macos", target_family = "wasm")))]
+#[cfg(target_os = "linux")]
+#[path = "notifications/linux.rs"]
+mod imp;
+
+#[cfg(not(any(target_os = "macos", target_os = "linux", target_family = "wasm")))]
 mod imp {
     pub(super) const fn request_authorization() {}
     pub(super) const fn request_gesture_authorization() {}

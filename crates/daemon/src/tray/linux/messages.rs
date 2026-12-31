@@ -154,6 +154,11 @@ async fn show(accounts: Arc<TrayHub>, notice: Notice, silent: bool) {
         return;
     };
     let title = plain(&accounts.titled(&hub, &notice.title), 170);
+    let picture = hub
+        .chat(&notice.jid)
+        .and_then(|chat| chat.avatar_key)
+        .and_then(|key| velo_ipc::media_path(&key))
+        .filter(|path| path.is_file());
     drop(hub);
     let mut banner = Notification::new();
     banner
@@ -164,6 +169,9 @@ async fn show(accounts: Arc<TrayHub>, notice: Notice, silent: bool) {
         .hint(Hint::DesktopEntry(APP_ID.into()))
         .hint(Hint::Category("im.received".into()))
         .hint(Hint::SuppressSound(silent));
+    if let Some(path) = picture.as_ref().and_then(|path| path.to_str()) {
+        banner.hint(Hint::ImagePath(path.into()));
+    }
     let slot = ACTIONS.try_acquire().ok();
     if slot.is_some() {
         banner.action("default", crate::tray::wording::menu().open);
