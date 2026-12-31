@@ -479,7 +479,7 @@ pub fn render_connected_view(
                     // holds it has to have that width.
                     .when(layout.is_mobile(), |el| el.w_full())
                     .child(sidebar)
-                    .when(!layout.is_mobile() && !layout.is_list_folded(), |sidebar| {
+                    .when(!layout.is_mobile(), |sidebar| {
                         let drag_entity = entity.clone();
                         let reset_entity = entity.clone();
                         let dragged_entity = entity.clone();

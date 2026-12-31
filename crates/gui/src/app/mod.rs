@@ -2364,7 +2364,6 @@ impl WhatsAppApp {
                 && self.selected_destination_jid().is_some(),
         )
         .with_rail(self.rail_expanded)
-        .with_folding_list(self.destination.has_conversations())
     }
 
     /// Which panel a phone-width window is showing.

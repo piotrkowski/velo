@@ -83,7 +83,6 @@ pub struct ResponsiveLayout {
     /// Room kept free beside every bubble, while messages are being chosen.
     bubble_inset: Pixels,
     beside_avatar: bool,
-    folds_list: bool,
 }
 
 impl ResponsiveLayout {
@@ -108,24 +107,7 @@ impl ResponsiveLayout {
             rail_fraction: 0.,
             bubble_inset: Pixels::ZERO,
             beside_avatar: false,
-            folds_list: false,
         }
-    }
-
-    /// The list beside this conversation may fold to its pictures.
-    pub fn with_folding_list(mut self, folds: bool) -> Self {
-        self.folds_list = folds;
-        self
-    }
-
-    /// Whether the list is only a strip of pictures: a conversation is open
-    /// and the window, half a screen for one, is too narrow to read it beside
-    /// the whole list.
-    pub fn is_list_folded(&self) -> bool {
-        self.folds_list
-            && self.mobile_panel.is_chat()
-            && !self.is_mobile()
-            && self.viewport.width < self.metrics.breakpoint_folded_list()
     }
 
     /// The layout of a bubble that shares its row with its sender's picture.
@@ -244,10 +226,6 @@ impl ResponsiveLayout {
     }
 
     pub fn sidebar_width(&self) -> Pixels {
-        if self.is_list_folded() {
-            return self.avatar_size()
-                + (self.metrics.chat_row_padding_x() + self.metrics.space_md()) * 2.0;
-        }
         let default = match self.breakpoint {
             Breakpoint::Desktop => self.metrics.sidebar_width(),
             Breakpoint::Tablet => (self.viewport.width * 0.35).clamp(
@@ -459,7 +437,7 @@ impl ResponsiveLayout {
     /// both sides for the same reason it gets room above the composer: this
     /// is the surface the reader spends their time in.
     pub fn conversation_padding(&self) -> Pixels {
-        if self.is_mobile() || self.is_list_folded() {
+        if self.is_mobile() {
             self.metrics.space_lg()
         } else {
             self.metrics.space_xxxl()
@@ -579,22 +557,6 @@ mod sticker_tests {
             let shown = at(900.0, wish).sidebar_width();
             assert!((f32::from(shown) / metrics.rem_size() - wish).abs() < 0.001);
         }
-    }
-
-    #[test]
-    fn half_a_screen_folds_the_list_only_beside_an_open_conversation() {
-        let metrics = Metrics::default();
-        let at = |width: f32, panel| {
-            ResponsiveLayout::new(size(px(width), px(850.0)), panel, metrics)
-                .with_panes(Some(28.0), false)
-                .with_folding_list(true)
-        };
-        let half = at(640.0, MobilePanel::Chat);
-        assert!(half.is_list_folded() && half.show_sidebar());
-        assert!(half.chat_area_width() > 480.0);
-        assert!(!at(640.0, MobilePanel::ChatList).is_list_folded());
-        assert!(!at(1280.0, MobilePanel::Chat).is_list_folded());
-        assert!(!at(400.0, MobilePanel::Chat).is_list_folded());
     }
 
     #[test]

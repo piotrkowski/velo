@@ -601,8 +601,6 @@ tokens! {
 
     /// Below this the window shows one pane at a time.
     breakpoint_mobile = scaled(600.0);
-    /// Below this the chat list folds to its pictures beside a conversation.
-    breakpoint_folded_list = scaled(800.0);
     /// Below this the sidebar is narrowed rather than dropped.
     breakpoint_tablet = scaled(900.0);
     /// Below this the conversation header has no room for its action row, so

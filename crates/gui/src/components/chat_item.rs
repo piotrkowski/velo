@@ -41,7 +41,6 @@ pub fn render_chat_item(
     // list builds rows inside a closure holding `&mut Context`.
 ) -> impl IntoElement + use<> {
     let metrics = *layout.metrics();
-    let folded = layout.is_list_folded();
     let jid = row.jid.clone();
     let elsewhere = row.is_elsewhere();
     let whole = row.clone();
@@ -91,13 +90,7 @@ pub fn render_chat_item(
             let hover = cx.theme().list_hover;
             el.hover(move |s| s.bg(hover))
         })
-        .when(folded, |el| {
-            let name = name.clone();
-            el.tooltip(move |window, cx| {
-                gpui_component::tooltip::Tooltip::new(name.clone()).build(window, cx)
-            })
-        })
-        .when(row.tree_depth > 0 && !folded, |el| {
+        .when(row.tree_depth > 0, |el| {
             el.pl(metrics.chat_row_padding_x() + metrics.space_xl())
         })
         .cursor_pointer()
@@ -113,7 +106,7 @@ pub fn render_chat_item(
                 });
             }
         })
-        .when(row.community_toggle_visible && !folded, |el| {
+        .when(row.community_toggle_visible, |el| {
             let hover = cx.theme().list_hover;
             el.child(
                 div()
@@ -167,22 +160,9 @@ pub fn render_chat_item(
                             layout.avatar_size() * 0.42,
                             cx,
                         ))
-                }))
-                .when(folded, |el| {
-                    el.children(
-                        render_unread(&row.jid, &row.unread, has_unread, metrics, cx).map(
-                            |badge| {
-                                div()
-                                    .absolute()
-                                    .right(-metrics.space_sm())
-                                    .top(-metrics.space_xs())
-                                    .child(badge)
-                            },
-                        ),
-                    )
-                }),
+                })),
         )
-        .when(!folded, |el| el.child(
+        .child(
             parts::detail_stack()
                 .gap(metrics.space_xs())
                 .child(render_name_row(&row, name, has_unread, metrics, cx))
@@ -191,7 +171,7 @@ pub fn render_chat_item(
                 .when(!row.synthetic_community, |el| {
                     el.child(render_preview_row(&row, has_unread, ticks, metrics, cx))
                 }),
-        ))
+        )
         // WhatsApp's chat menu, in its order. Every item is reachable without
         // opening the chat, which is the point of having it on the row.
         .context_menu(move |menu, _window, _cx| {
