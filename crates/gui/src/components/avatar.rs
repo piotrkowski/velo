@@ -110,8 +110,8 @@ impl RenderOnce for Avatar {
         let tint = palette.speaker(&self.identity);
         let (disc, figure) = if product.preset.is_dark() {
             (
-                palette.elevated.mix(tint, 0.22),
-                tint.mix(palette.foreground, 0.35),
+                palette.background.mix(tint, 0.2),
+                tint.mix(palette.foreground, 0.1),
             )
         } else {
             (
@@ -142,9 +142,14 @@ impl RenderOnce for Avatar {
                     .rounded_full()
                     .overflow_hidden()
                     .bg(product.hsla(disc))
+                    .border_1()
+                    .border_color(product.hsla(figure).opacity(0.2))
+                    .flex()
+                    .items_center()
+                    .justify_center()
                     .child(
-                        // Full size and clipped by the circle, so the
-                        // shoulders run off its bottom edge.
+                        // The drawing has its own margin, so the figure
+                        // stands small in the middle of the circle.
                         Icon::from(silhouette)
                             .size(self.size)
                             .text_color(product.hsla(figure)),
