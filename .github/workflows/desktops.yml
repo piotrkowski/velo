@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [macos-latest]
     defaults:
       run:
         shell: bash
@@ -47,6 +47,7 @@ jobs:
         with:
           cache-on-failure: "true"
       - run: sed -i.bak "s/px(704.)/px(560.)/" crates/gui/src/app/desktop_review.rs
+      - run: grep -rl "any(target_os = \"windows\", target_os = \"linux\")" crates/gui/src | xargs sed -i.bak 's/any(target_os = "windows", target_os = "linux")/any(target_os = "windows", target_os = "linux", target_os = "macos")/'
       - run: cargo test --locked -p velo-gui --bin velo --no-run
       - name: Take the pictures
         run: |
