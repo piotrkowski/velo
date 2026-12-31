@@ -1340,6 +1340,8 @@ pub struct WhatsAppApp {
     chat_cache_version: std::cell::Cell<u64>,
     /// Mobile navigation state - which panel to show on mobile devices
     mobile_panel: MobilePanel,
+    /// A folded chat list is whole for a search, until a chat is chosen.
+    pub(crate) list_unfolded: bool,
     /// Which conversations the sidebar is showing.
     chat_filter: ChatFilter,
     /// JIDs of collapsed rows in Communities.
@@ -2227,6 +2229,7 @@ impl WhatsAppApp {
             status_feed_cache: RefCell::new(None),
             status_muted_expanded: false,
             mobile_panel: MobilePanel::default(),
+            list_unfolded: false,
             chat_filter: ChatFilter::default(),
             collapsed_communities: std::collections::HashSet::new(),
             reply_to: None,
@@ -2364,6 +2367,7 @@ impl WhatsAppApp {
                 && self.selected_destination_jid().is_some(),
         )
         .with_rail(self.rail_expanded)
+        .with_folding_list(self.destination.has_conversations() && !self.list_unfolded)
     }
 
     /// Which panel a phone-width window is showing.
@@ -2414,6 +2418,7 @@ impl WhatsAppApp {
     /// Navigate to chat view (for mobile) - called when selecting a chat
     fn navigate_to_chat(&mut self) {
         self.mobile_panel = MobilePanel::Chat;
+        self.list_unfolded = false;
     }
 
     // ========== Render Caches ==========
