@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-15]
+        os: [windows-latest, macos-14, macos-15-intel]
     defaults:
       run:
         shell: bash
@@ -51,7 +51,7 @@ jobs:
         run: |
           mkdir -p shots
           bin=$(cargo test --locked -p velo-gui --bin velo --no-run --message-format=json | jq -r 'select(.executable != null and .target.name == "velo") | .executable' | tail -1)
-          [ "$RUNNER_OS" = Windows ] && bin=$(cygpath -u "$bin")
+          if [ "$RUNNER_OS" = Windows ]; then bin=$(cygpath -u "$bin"); fi
           capture() {
             if [ "$RUNNER_OS" = Windows ]; then
               powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object System.Drawing.Bitmap \$b.Width,\$b.Height; [System.Drawing.Graphics]::FromImage(\$i).CopyFromScreen(\$b.Location,[System.Drawing.Point]::Empty,\$b.Size); \$i.Save('shots/$1.png')"
@@ -66,7 +66,7 @@ jobs:
             sleep 15
             capture "$name" || echo "no picture of $name"
             kill $pid 2>/dev/null || true
-            [ "$RUNNER_OS" = Windows ] && taskkill //F //IM "$(basename "$bin")" > /dev/null 2>&1
+            if [ "$RUNNER_OS" = Windows ]; then taskkill //F //IM "$(basename "$bin")" > /dev/null 2>&1 || true; fi
             wait $pid 2>/dev/null || true
           }
           shot off
