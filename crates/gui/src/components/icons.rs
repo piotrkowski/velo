@@ -9,9 +9,8 @@
 //! blank square at runtime — the same guarantee `IconName` gives for the
 //! library's own set. `icons_all_resolve` holds the two halves together.
 //!
-//! Most are Material Symbols Rounded, whose shapes people know from other
-//! messengers. A file named like one of gpui-component's icons replaces it, so
-//! that both sets share one weight. See `assets/icons-LICENSE.txt`.
+//! `icons/styles` holds other drawings of them, and of some of the library's,
+//! for whoever picks another [`crate::theme::icon_style::IconStyle`].
 
 use gpui_component::Icon;
 
@@ -334,17 +333,35 @@ mod tests {
             if path.starts_with("icons/art/") {
                 continue;
             }
-            // So are the ones that stand in for gpui-component's own.
-            if gpui_kit_assets::Assets
-                .load(&path)
-                .is_ok_and(|icon| icon.is_some())
-            {
+            // The other styles are checked below.
+            if path.starts_with("icons/styles/") {
                 continue;
             }
             assert!(
                 known.contains(&path.as_ref()),
                 "{path} is embedded but no ProductIcon names it"
             );
+        }
+    }
+
+    /// A drawing under a name nobody asks for would never be seen.
+    #[test]
+    fn every_styled_icon_stands_in_for_an_existing_one() {
+        use crate::theme::icon_style::IconStyle;
+        for path in CustomIcons::iter() {
+            let Some((id, name)) = path
+                .strip_prefix("icons/styles/")
+                .and_then(|styled| styled.split_once('/'))
+            else {
+                continue;
+            };
+            let icons: IconStyle = id.parse().unwrap();
+            let usual = format!("icons/{name}");
+            let plain = crate::assets::Assets.load(&usual).unwrap();
+            assert!(plain.is_some(), "{path} stands in for nothing");
+            let drawn = |icons| crate::assets::StyledAssets { icons }.load(&usual).unwrap();
+            assert_eq!(drawn(IconStyle::Velo), plain);
+            assert_ne!(drawn(icons), plain, "{path} is no other drawing");
         }
     }
 }

@@ -1,4 +1,4 @@
-The icons in icons/ named below are Material Symbols Rounded by Google, on a
+The icons in this folder named below are Material Symbols Rounded by Google, on a
 24 pixel grid and slightly enlarged. https://github.com/google/material-design-icons
 
 archive.svg arrow-down.svg arrow-left.svg arrow-right.svg arrow-up.svg at.svg
