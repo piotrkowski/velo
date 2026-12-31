@@ -1,0 +1,86 @@
+name: Try on desktops
+on:
+  push:
+    branches: [try-desktops]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+jobs:
+  shots:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: "1.100.0"
+          components: clippy
+      - name: Install protoc (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = "36.2"
+          $zip = Join-Path $env:RUNNER_TEMP "protoc.zip"
+          Invoke-WebRequest -Uri "https://github.com/protocolbuffers/protobuf/releases/download/v$version/protoc-$version-win64.zip" -OutFile $zip
+          if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne "f0c128dc0d8492eceece83bb459a4c0e316764b929ffbf1aa416357fd644edd3") { throw "SHA-256 mismatch" }
+          $dir = Join-Path $env:RUNNER_TEMP "protoc"
+          Expand-Archive -Path $zip -DestinationPath $dir -Force
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $dir "bin")
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
+        if: runner.os != 'Windows'
+        with:
+          tool: protoc
+      - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        with:
+          cache-on-failure: "true"
+      - run: cargo test --locked -p velo-gui --bin velo --no-run
+      - name: Take the pictures
+        run: |
+          mkdir -p shots
+          bin=$(cargo test --locked -p velo-gui --bin velo --no-run --message-format=json | jq -r 'select(.executable != null and .target.name == "velo") | .executable' | tail -1)
+          [ "$RUNNER_OS" = Windows ] && bin=$(cygpath -u "$bin")
+          capture() {
+            if [ "$RUNNER_OS" = Windows ]; then
+              powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object System.Drawing.Bitmap \$b.Width,\$b.Height; [System.Drawing.Graphics]::FromImage(\$i).CopyFromScreen(\$b.Location,[System.Drawing.Point]::Empty,\$b.Size); \$i.Save('shots/$1.png')"
+            else
+              screencapture -x "shots/$1.png"
+            fi
+          }
+          shot() {
+            name=$1; shift
+            env VELO_VISUAL_REVIEW=synthetic VELO_REVIEW_STILL=1 "$@" "$bin" --ignored --nocapture synthetic_desktop > "shots/$name.log" 2>&1 &
+            pid=$!
+            sleep 15
+            capture "$name" || echo "no picture of $name"
+            kill $pid 2>/dev/null || true
+            [ "$RUNNER_OS" = Windows ] && taskkill //F //IM "$(basename "$bin")" > /dev/null 2>&1
+            wait $pid 2>/dev/null || true
+          }
+          shot off
+          shot on VELO_REVIEW_SYSTEM_TITLE_BAR=1
+          shot light VELO_REVIEW_SYSTEM_TITLE_BAR=1 VELO_REVIEW_LIGHT=1
+          shot setting VELO_REVIEW_SYSTEM_TITLE_BAR=1 VELO_REVIEW_SETTINGS=language
+          shot icons VELO_REVIEW_ICONS=whatsapp
+          ls -l shots; tail -n 5 shots/*.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.os }}
+          path: shots
+      - name: Clippy
+        run: cargo clippy --locked -p velo-gui --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --locked -p velo-gui --bin velo -- title_bar settings config icons palette
