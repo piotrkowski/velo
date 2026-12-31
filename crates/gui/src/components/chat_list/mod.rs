@@ -156,7 +156,7 @@ pub fn render_chat_list(
                 let follow = entity.clone();
                 div()
                     .flex_shrink_0()
-                    .px(metrics.space_lg())
+                    .px(metrics.chat_list_inset())
                     .pb(metrics.space_md())
                     .flex()
                     .items_center()
@@ -224,7 +224,7 @@ fn render_title_bar(
         .flex()
         .items_center()
         .justify_between()
-        .pl(metrics.space_xl())
+        .pl(metrics.chat_list_inset())
         .pr(metrics.space_lg())
         .child(
             div()
@@ -294,7 +294,7 @@ fn render_search(
 ) -> impl IntoElement + use<> {
     div()
         .flex_shrink_0()
-        .px(metrics.space_lg())
+        .px(metrics.chat_list_inset())
         .pb(metrics.space_md())
         .child(
             // The field keeps its own surface. `appearance(false)` used to

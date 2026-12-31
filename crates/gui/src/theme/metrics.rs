@@ -242,6 +242,12 @@ impl Metrics {
         Self::new(rem_size * viewport_fit(viewport), density)
     }
 
+    /// How far in the list's title, search and filters start: where the
+    /// pictures of its rows do.
+    pub fn chat_list_inset(&self) -> Pixels {
+        self.space_md() + self.chat_row_padding_x()
+    }
+
     /// The base font in force. Include this in the invalidation key of
     /// anything derived from these metrics and cached across frames.
     pub fn rem_size(&self) -> f32 {
@@ -392,10 +398,11 @@ tokens! {
 
     // ---- chrome -------------------------------------------------------
 
-    /// The sidebar's own header, which holds the title and its actions.
-    sidebar_header_height = dense(56.0);
-    /// The conversation header: taller than the sidebar's, because it carries
-    /// a subtitle under the name.
+    /// The sidebar's own header, which holds the title and its actions. As
+    /// tall as the conversation header with its margins, so that both titles
+    /// and the button at the head of the rail are on one line.
+    sidebar_header_height = dense(68.0);
+    /// The conversation header. It carries a subtitle under the name.
     header_height = dense(60.0);
     mobile_header_height = dense(56.0);
     /// The composer's slot. `InputAreaView` is given this rather than owning a

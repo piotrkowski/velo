@@ -282,8 +282,7 @@ impl ResponsiveLayout {
         self.viewport.width - self.sidebar_width() - self.rail_width() - details
     }
 
-    /// The conversation header. Taller than the sidebar's own header because
-    /// it carries a subtitle — presence, member count, who is typing.
+    /// The conversation header, which carries a subtitle — presence, member count, who is typing.
     pub fn header_height(&self) -> Pixels {
         if self.is_mobile() {
             self.metrics.mobile_header_height()

@@ -329,7 +329,7 @@ fn render_title_bar(metrics: Metrics, cx: &App) -> impl IntoElement + use<> {
         .h(metrics.sidebar_header_height())
         .flex()
         .items_center()
-        .pl(metrics.space_xl())
+        .pl(metrics.chat_list_inset())
         .pr(metrics.space_lg())
         .child(
             div()
