@@ -34,7 +34,7 @@ pub fn render_filters(
         .relative()
         .flex_shrink_0()
         .flex()
-        .px(metrics.space_lg())
+        .px(metrics.chat_list_inset())
         .pb(metrics.space_sm())
         .child(selection(selected.clone()))
         .children(ChatFilter::ALL.into_iter().map(|filter| {
