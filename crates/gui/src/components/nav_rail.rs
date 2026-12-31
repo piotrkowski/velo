@@ -380,24 +380,23 @@ pub fn render_nav_rail(
             ))
         })
         .children(account.map(|account| {
-            // A little larger than an icon, on the same target and centre line
-            // as the icons above, so the strip stays one column.
-            let size = metrics.avatar_inline();
-            let photo = crate::components::Avatar::new(account.name.clone(), &account.name, size)
-                .picture(account.avatar_key.clone(), None)
-                .on(cx.theme().sidebar);
+            // Nearly the whole target, on a rounded tile of its own: at the
+            // old size the photo read as an icon among icons, not as you.
+            let photo =
+                crate::components::Avatar::new(account.name.clone(), &account.name, target * 0.82)
+                    .picture(account.avatar_key.clone(), None)
+                    .on(cx.theme().secondary);
             div()
                 .id("nav-profile")
                 .flex()
                 .items_center()
-                .flex_shrink_0()
                 .gap(metrics.space_md())
-                .h(target)
-                .pl((target - size) * 0.5)
-                .rounded_full()
+                .p(metrics.space_xxs())
+                .rounded(metrics.radius_lg())
+                .bg(cx.theme().secondary)
                 .cursor_pointer()
                 .hover(|style| style.bg(cx.theme().list_hover))
-                .when(!expanded, |el| el.w(target))
+                .when(!expanded, |el| el.justify_center().size(target))
                 .child(photo)
                 .when(expanded, |el| {
                     el.child(

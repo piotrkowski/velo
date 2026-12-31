@@ -106,7 +106,7 @@ fn render_all_accounts(
         .h(target)
         .flex()
         .items_center()
-        .rounded_full()
+        .rounded(metrics.radius_lg())
         .when(shown, |el| el.bg(ground))
         .cursor_pointer()
         .on_click(move |_, window, cx| {
@@ -118,8 +118,7 @@ fn render_all_accounts(
             .w_full()
             .justify_start()
             .gap(metrics.space_sm())
-            .pl((target - circle) * 0.5)
-            .pr(metrics.space_xs())
+            .px(metrics.space_xs())
             .overflow_hidden()
             .child(
                 div()
@@ -172,7 +171,7 @@ pub(super) fn render_add(
         .h(target)
         .flex()
         .items_center()
-        .rounded_full()
+        .rounded(metrics.radius_lg())
         .cursor_pointer()
         .on_click(move |_, window, cx| {
             entity.update(cx, |app, cx| app.request_new_account(window, cx));
@@ -246,11 +245,7 @@ fn render_account(
             cx.theme().transparent
         })
         .p(metrics.space_xxs())
-        .child(crate::components::AccountFace::new(
-            row,
-            metrics.avatar_inline(),
-            cx,
-        ));
+        .child(crate::components::AccountFace::new(row, target * 0.76, cx));
     let button = Button::new(key.clone())
         .ghost()
         .selected(shown)
@@ -264,7 +259,7 @@ fn render_account(
         .h(target)
         .flex()
         .items_center()
-        .rounded_full()
+        .rounded(metrics.radius_lg())
         .when(shown, |el| el.bg(cx.theme().secondary))
         .cursor_pointer()
         .on_click(move |_, window, cx| {
