@@ -28,14 +28,14 @@ jobs:
             libasound2-dev libxkbcommon-dev \
             libxkbcommon-x11-dev libwayland-dev libxcb1-dev \
             libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
-            libfontconfig1-dev libfreetype6-dev \
-            dpkg-dev rpm libarchive-tools zstd
+            libfontconfig1-dev libfreetype6-dev
       - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
           tool: protoc
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
         with:
           key: laptop
+          cache-on-failure: true
       - run: cargo build --release --locked --bin velo --bin velod --bin velo-cli
       - name: Publish
         env:
@@ -43,6 +43,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: laptop-${{ github.run_number }}
         run: |
-          bash packaging/linux/build-packages.sh "$TAG" target/release dist
+          mkdir -p dist velo
+          app=packaging/linux/io.github.RuchinAudichya.Velo
+          cp target/release/velo target/release/velod target/release/velo-cli "$app.png" "$app.desktop" velo/
+          tar -czf dist/velo-linux-x86_64.tar.gz velo
           gh release create "$TAG" dist/*.tar.gz --prerelease --target "$GITHUB_SHA" --title "$TAG" --notes "Velo with the changes proposed upstream, built from $GITHUB_SHA."
           sha256sum dist/*.tar.gz
