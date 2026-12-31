@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-14, macos-15-intel]
+        os: [windows-latest, macos-latest]
     defaults:
       run:
         shell: bash
@@ -46,6 +46,7 @@ jobs:
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
         with:
           cache-on-failure: "true"
+      - run: sed -i.bak "s/px(704.)/px(560.)/" crates/gui/src/app/desktop_review.rs
       - run: cargo test --locked -p velo-gui --bin velo --no-run
       - name: Take the pictures
         run: |
