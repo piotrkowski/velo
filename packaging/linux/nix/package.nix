@@ -70,6 +70,10 @@ rustPlatform.buildRustPackage {
   preBuild = ''
     export LIBSQLITE3_SYS_USE_PKG_CONFIG=0
   '';
+  env = {
+    CARGO_PROFILE_RELEASE_LTO = "thin";
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
+  };
   # The tests run in CI, against the same lock file.
   doCheck = false;
 
