@@ -8,6 +8,10 @@
 //! renamed or deleted file is a compile error at every call site instead of a
 //! blank square at runtime — the same guarantee `IconName` gives for the
 //! library's own set. `icons_all_resolve` holds the two halves together.
+//!
+//! Most are Material Symbols Rounded, whose shapes people know from other
+//! messengers. A file named like one of gpui-component's icons replaces it, so
+//! that both sets share one weight. See `assets/icons-LICENSE.txt`.
 
 use gpui_component::Icon;
 
@@ -48,6 +52,8 @@ pub enum ProductIcon {
     Lock,
     Grid,
     MessageSquare,
+    /// Starting a conversation: the same bubble with a plus.
+    NewChat,
     Messages,
     MessageDot,
     Person,
@@ -57,6 +63,9 @@ pub enum ProductIcon {
     /// The status ring: a circle drawn as segments, one per update.
     CircleDashed,
     Channels,
+    Communities,
+    /// Photos and files from every chat.
+    Media,
     /// Something in a group that tags or answers this account.
     At,
     /// A pinned chat, at the end of its row.
@@ -113,7 +122,7 @@ pub enum ProductIcon {
 
 impl ProductIcon {
     /// Every icon, so a test can prove each one actually loads.
-    pub const ALL: [Self; 80] = [
+    pub const ALL: [Self; 83] = [
         Self::Phone,
         Self::PhoneOff,
         Self::Video,
@@ -146,6 +155,7 @@ impl ProductIcon {
         Self::Lock,
         Self::Grid,
         Self::MessageSquare,
+        Self::NewChat,
         Self::Messages,
         Self::MessageDot,
         Self::Person,
@@ -154,6 +164,8 @@ impl ProductIcon {
         Self::MinimizeCard,
         Self::CircleDashed,
         Self::Channels,
+        Self::Communities,
+        Self::Media,
         Self::At,
         Self::Pin,
         Self::BellOff,
@@ -234,6 +246,7 @@ impl ProductIcon {
             Self::BellOff => "icons/bell-off.svg",
             Self::Grid => "icons/grid.svg",
             Self::MessageSquare => "icons/message-square.svg",
+            Self::NewChat => "icons/new-chat.svg",
             Self::Messages => "icons/messages.svg",
             Self::MessageDot => "icons/message-dot.svg",
             Self::Person => "icons/person.svg",
@@ -242,6 +255,8 @@ impl ProductIcon {
             Self::MinimizeCard => "icons/minimize-card.svg",
             Self::CircleDashed => "icons/circle-dashed.svg",
             Self::Channels => "icons/channels.svg",
+            Self::Communities => "icons/communities.svg",
+            Self::Media => "icons/media.svg",
             Self::VeloMark => "icons/velo-mark.svg",
             Self::AvatarPerson => "icons/avatar-person.svg",
             Self::AvatarGroup => "icons/avatar-group.svg",
@@ -293,6 +308,7 @@ impl From<ProductIcon> for Icon {
 mod tests {
     use super::ProductIcon;
     use crate::assets::CustomIcons;
+    use gpui::AssetSource as _;
 
     /// The enum and the asset folder are two halves of one thing; this is what
     /// keeps a renamed file from becoming a blank square in a toolbar.
@@ -316,6 +332,13 @@ mod tests {
         for path in CustomIcons::iter() {
             // The drawings are named, and checked, in artwork.rs.
             if path.starts_with("icons/art/") {
+                continue;
+            }
+            // So are the ones that stand in for gpui-component's own.
+            if gpui_kit_assets::Assets
+                .load(&path)
+                .is_ok_and(|icon| icon.is_some())
+            {
                 continue;
             }
             assert!(
