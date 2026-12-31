@@ -13,10 +13,12 @@ use crate::state::StateHub;
 use crate::tray::TrayHub;
 
 const APP_ID: &str = "io.github.RuchinAudichya.Velo";
+const KEPT_FOR: Duration = Duration::from_secs(24 * 60 * 60);
+const READ_CHECK: Duration = Duration::from_secs(3);
 static NOTICES: OnceLock<mpsc::Sender<Notice>> = OnceLock::new();
 // Each live action handle keeps a bus connection. Continue delivering
 // banners without actions if a desktop never reports closed notifications.
-static ACTIONS: Semaphore = Semaphore::const_new(16);
+static ACTIONS: Semaphore = Semaphore::const_new(64);
 
 struct Notice {
     hub: Weak<StateHub>,
@@ -184,6 +186,7 @@ async fn show(accounts: Arc<TrayHub>, notice: Notice, silent: bool) {
     if let Some(slot) = slot {
         tokio::spawn(async move {
             let _slot = slot;
+            let read = read_elsewhere(notice.hub.clone(), notice.jid.clone());
             let activation = handle.wait_for_action_async(|response| {
                 if matches!(response, NotificationResponse::Default)
                     && notice.current()
@@ -192,14 +195,30 @@ async fn show(accounts: Arc<TrayHub>, notice: Notice, silent: bool) {
                     accounts.open_chat(&hub, notice.jid.clone());
                 }
             });
-            if tokio::time::timeout(Duration::from_secs(120), activation)
-                .await
-                .is_err()
-            {
+            let is_answered = tokio::select! {
+                _ = activation => true,
+                () = read => false,
+                () = tokio::time::sleep(KEPT_FOR) => false,
+            };
+            if !is_answered {
                 // Avoid leaving a clickable banner after dropping its handler.
                 let _ = tokio::time::timeout(Duration::from_secs(4), handle.close_async()).await;
             }
         });
+    }
+}
+
+/// Resolves once the chat has been unread and no longer is, on any device.
+async fn read_elsewhere(hub: Weak<StateHub>, jid: String) {
+    let mut was_unread = false;
+    loop {
+        tokio::time::sleep(READ_CHECK).await;
+        let Some(hub) = hub.upgrade() else { return };
+        let is_unread = hub.chat(&jid).is_some_and(|chat| chat.unread > 0 || chat.manually_unread);
+        if was_unread && !is_unread {
+            return;
+        }
+        was_unread |= is_unread;
     }
 }
 
