@@ -129,6 +129,8 @@ gpui-fast-windows = { path = "vendor/gpui-fast-windows" }
 gpui-fast-d3d11 = { path = "vendor/gpui-fast-d3d11" }
 # Right-to-left paragraphs. See vendor/gpui-fast/LOCAL_CHANGES.md.
 gpui-fast = { path = "vendor/gpui-fast" }
+# Colour emoji. See vendor/gpui-fast-wgpu/LOCAL_CHANGES.md.
+gpui-fast-wgpu = { path = "vendor/gpui-fast-wgpu" }
 # Validate immutable phone metadata during the build, not the first label.
 # See vendor/phonenumber/LOCAL_CHANGES.md.
 phonenumber = { path = "vendor/phonenumber" }
