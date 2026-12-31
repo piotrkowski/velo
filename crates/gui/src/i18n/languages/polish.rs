@@ -217,6 +217,8 @@ translation! {
     HappyNewYear => "Szczęśliwego Nowego Roku";
     GraphicsMotion => "Grafika i animacje";
     ReduceTransparency => "Ogranicz przezroczystość";
+    SystemTitleBar => "Użyj systemowego paska tytułu";
+    SystemTitleBarHint => "Zmieni się po następnym uruchomieniu Velo.";
     WindowMaterialTitle => "Przezroczystość okna";
     MaterialOff => "Wyłączona";
     MaterialAcrylic => "Akryl";
@@ -586,6 +588,8 @@ translation! {
     EditedByHand => "edytowany ręcznie";
     Custom => "Własny";
     Density => "Zagęszczenie";
+    Icons => "Ikony";
+    IconsHint => "Zmienią się po następnym uruchomieniu Velo.";
     MessageTextSize => "Rozmiar tekstu wiadomości";
     MessageSizeSample => "Do zobaczenia jutro o 10! 👋";
     BaseFontSize => "Podstawowy rozmiar czcionki";
